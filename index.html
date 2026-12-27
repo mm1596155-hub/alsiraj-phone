@@ -17,7 +17,7 @@ main{max-width:760px;margin:0 auto;padding:14px}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .stat,.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:14px;box-shadow:0 2px 8px #18242b08}
 .stat small{color:var(--muted)}.stat strong{display:block;font-size:23px;margin-top:7px}.profit{color:var(--green)}
-.tabs{display:flex;gap:8px;margin:12px 0}.tabs button{flex:1}
+.tabs{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}.tabs button{flex:1;min-width:70px}
 button{border:0;border-radius:10px;padding:12px 14px;font-weight:bold;font-size:14px;cursor:pointer;background:#e9edef;color:var(--ink)}
 button.active,.primary{background:var(--green);color:white}.danger{background:#fff0f0;color:#a31925}
 label{display:block;font-size:13px;font-weight:bold;margin:12px 0 6px}
@@ -48,7 +48,12 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 <div class="stat"><small>صافي الربح</small><strong class="profit" id="profitTotal">0.00 ش</strong></div>
 <div class="stat"><small>عدد العمليات</small><strong id="countTotal">0</strong></div>
 <div class="stat"><small>تكلفة الرصيد</small><strong id="costTotal">0.00 ش</strong></div></section>
-<div class="tabs"><button id="tabNew" class="active" onclick="showTab('new')">بيع جديد</button><button id="tabHistory" onclick="showTab('history')">سجل المبيعات</button></div>
+<div class="tabs">
+<button id="tabNew" class="active" onclick="showTab('new')">بيع جديد</button>
+<button id="tabHistory" onclick="showTab('history')">سجل المبيعات</button>
+<button id="tabDebts" onclick="showTab('debts')">الديون</button>
+<button id="tabReports" onclick="showTab('reports')">تقارير البيع</button>
+</div>
 <section class="panel" id="newPanel"><h3 style="margin:0 0 8px">تسجيل عملية بيع</h3><form id="saleForm">
 <label>الشركة</label><select id="network"><option>جوال</option><option>أوريدو</option></select>
 <label>رقم الزبون</label><input id="phone" inputmode="tel" placeholder="أدخل رقم الهاتف" required>
@@ -62,23 +67,72 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 <section class="panel hidden" id="historyPanel"><h3 style="margin:0 0 8px">سجل العمليات</h3><div id="history"></div>
 <div class="actions"><button onclick="backup()">تنزيل نسخة احتياطية</button><button onclick="document.getElementById('restoreFile').click()">استعادة نسخة</button><button class="danger" onclick="clearAll()">مسح السجل</button></div>
 <input id="restoreFile" type="file" accept="application/json" class="hidden"></section>
+
+<section class="panel hidden" id="debtsPanel"><h3 style="margin:0 0 8px">قسم الديون</h3>
+<div class="result" id="debtsTotal">إجمالي الديون الباقية: 0.00 شيكل</div>
+<form id="debtForm">
+<label>اسم الزبون</label><input id="debtName" placeholder="اسم الزبون" required>
+<label>رقم التلفون</label><input id="debtPhone" inputmode="tel" placeholder="رقم التلفون">
+<label>شو أخد؟</label><input id="debtItem" placeholder="مثلاً رصيد جوال 20">
+<label>مبلغ الدين (شيكل)</label><input id="debtAmount" type="number" min="0.01" step="0.01" placeholder="مثلاً 20" required>
+<div class="actions"><button class="primary" type="submit">تسجيل الدين</button></div>
+</form>
+<label>بحث باسم الزبون</label><input id="debtSearch" placeholder="اكتب الاسم" oninput="render()">
+<div id="debtsList" style="margin-top:10px"></div>
+</section>
+
+<section class="panel hidden" id="reportsPanel"><h3 style="margin:0 0 8px">تقارير البيع</h3>
+<div class="tabs">
+<button id="repDay" class="active" onclick="setReport('day')">اليوم</button>
+<button id="repWeek" onclick="setReport('week')">الأسبوع</button>
+<button id="repMonth" onclick="setReport('month')">الشهر</button>
+<button id="repAll" onclick="setReport('all')">الكل</button>
+</div>
+<section class="stats">
+<div class="stat"><small>المبيعات</small><strong id="repSales">0.00 ش</strong></div>
+<div class="stat"><small>صافي الربح</small><strong class="profit" id="repProfit">0.00 ش</strong></div>
+<div class="stat"><small>عدد العمليات</small><strong id="repCount">0</strong></div>
+<div class="stat"><small>تكلفة الرصيد</small><strong id="repCost">0.00 ش</strong></div>
+</section>
+<div id="reportList"></div>
+</section>
 <footer>السراج فون • نسخة أولية تجريبية — ليست مرتبطة بأنظمة شركات الاتصالات</footer></main>
 <script>
-const KEY='alsiraj_sales_v1';let records=JSON.parse(localStorage.getItem(KEY)||'[]');
+const KEY='alsiraj_sales_v1',DEBT_KEY='alsiraj_debts_v1';
+let records=JSON.parse(localStorage.getItem(KEY)||'[]');
+let debts=JSON.parse(localStorage.getItem(DEBT_KEY)||'[]');
+let reportPeriod='day';
 const el=id=>document.getElementById(id),num=v=>Number(v||0),fmt=v=>num(v).toFixed(2);
-function persist(){localStorage.setItem(KEY,JSON.stringify(records));render()}
-function render(){const sale=records.reduce((s,r)=>s+r.amount,0),cost=records.reduce((s,r)=>s+r.cost,0);
+function persist(){localStorage.setItem(KEY,JSON.stringify(records));localStorage.setItem(DEBT_KEY,JSON.stringify(debts));render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function saleHtml(r,del){return `<div class="sale"><div class="sale-top"><b>${esc(r.network)} • ${esc(r.phone)}</b><span class="pill">${esc(r.method)}</span></div><div class="hint">البيع: ${fmt(r.amount)} ش | التكلفة: ${fmt(r.cost)} ش | الربح: <b style="color:var(--green)">${fmt(r.amount-r.cost)} ش</b></div><div class="hint">${new Date(r.date).toLocaleString('ar')}</div>${del?`<div class="actions"><button class="danger" onclick="removeRecord('${r.id}')">حذف العملية</button></div>`:''}</div>`}
+function inReport(r){let d=new Date(r.date),n=new Date();if(reportPeriod==='all')return true;if(reportPeriod==='day')return d.toDateString()===n.toDateString();if(reportPeriod==='month')return d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear();return n-d<=7*24*60*60*1000}
+function render(){
+const sale=records.reduce((s,r)=>s+r.amount,0),cost=records.reduce((s,r)=>s+r.cost,0);
 el('salesTotal').textContent=fmt(sale)+' ش';el('costTotal').textContent=fmt(cost)+' ش';el('profitTotal').textContent=fmt(sale-cost)+' ش';el('countTotal').textContent=records.length;
-el('history').innerHTML=records.length?records.map(r=>`<div class="sale"><div class="sale-top"><b>${esc(r.network)} • ${esc(r.phone)}</b><span class="pill">${esc(r.method)}</span></div><div class="hint">البيع: ${fmt(r.amount)} ش | التكلفة: ${fmt(r.cost)} ش | الربح: <b style="color:var(--green)">${fmt(r.amount-r.cost)} ش</b></div><div class="hint">${new Date(r.date).toLocaleString('ar')}</div><div class="actions"><button class="danger" onclick="removeRecord('${r.id}')">حذف العملية</button></div></div>`).join(''):'<div class="empty">لا توجد عمليات مسجلة حتى الآن.</div>'}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function showTab(t){el('newPanel').classList.toggle('hidden',t!=='new');el('historyPanel').classList.toggle('hidden',t!=='history');el('tabNew').classList.toggle('active',t==='new');el('tabHistory').classList.toggle('active',t==='history')}
+el('history').innerHTML=records.length?records.map(r=>saleHtml(r,true)).join(''):'<div class="empty">لا توجد عمليات مسجلة حتى الآن.</div>';
+let q=el('debtSearch').value.trim();
+let leftTotal=debts.reduce((s,d)=>s+(d.amount-d.paid),0);
+el('debtsTotal').textContent='إجمالي الديون الباقية: '+fmt(leftTotal)+' شيكل';
+let shown=debts.filter(d=>!q||d.name.includes(q));
+el('debtsList').innerHTML=shown.length?shown.map(d=>{let left=d.amount-d.paid;return `<div class="sale"><div class="sale-top"><b>${esc(d.name)}</b><span class="pill">${left>0?'باقي '+fmt(left)+' ش':'مسدد ✅'}</span></div><div class="hint">${esc(d.phone)} ${d.item?'• '+esc(d.item):''}</div><div class="hint">الدين: ${fmt(d.amount)} ش | دفع: ${fmt(d.paid)} ش</div><div class="hint">${new Date(d.date).toLocaleString('ar')}</div><div class="actions">${left>0?`<button class="primary" onclick="payDebt('${d.id}')">تسديد</button>`:''}<button class="danger" onclick="removeDebt('${d.id}')">حذف</button></div></div>`}).join(''):'<div class="empty">لا توجد ديون.</div>';
+let list=records.filter(inReport),rs=list.reduce((s,r)=>s+r.amount,0),rc=list.reduce((s,r)=>s+r.cost,0);
+el('repSales').textContent=fmt(rs)+' ش';el('repCost').textContent=fmt(rc)+' ش';el('repProfit').textContent=fmt(rs-rc)+' ش';el('repCount').textContent=list.length;
+el('reportList').innerHTML=list.length?list.map(r=>saleHtml(r,false)).join(''):'<div class="empty">لا توجد عمليات في هذه الفترة.</div>';
+}
+function showTab(t){['new','history','debts','reports'].forEach(x=>{el(x+'Panel').classList.toggle('hidden',x!==t);el('tab'+x[0].toUpperCase()+x.slice(1)).classList.toggle('active',x===t)})}
+function setReport(p){reportPeriod=p;['Day','Week','Month','All'].forEach(x=>el('rep'+x).classList.toggle('active',x.toLowerCase()===p));render()}
 function preview(){el('profitPreview').textContent='الربح المتوقع: '+fmt(num(el('amount').value)-num(el('cost').value))+' شيكل'}
 el('amount').addEventListener('input',preview);el('cost').addEventListener('input',preview);
 el('saleForm').addEventListener('submit',e=>{e.preventDefault();let amount=num(el('amount').value),cost=num(el('cost').value),phone=el('phone').value.trim();if(!phone||amount<=0||cost<0){alert('يرجى إدخال البيانات بشكل صحيح');return}
 records.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),network:el('network').value,phone,amount,cost,method:el('method').value,date:new Date().toISOString()});persist();e.target.reset();preview();alert('تم حفظ العملية على هذا الجهاز')});
+el('debtForm').addEventListener('submit',e=>{e.preventDefault();let name=el('debtName').value.trim(),amount=num(el('debtAmount').value);if(!name||amount<=0){alert('اكتب اسم الزبون والمبلغ');return}
+debts.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name,phone:el('debtPhone').value.trim(),item:el('debtItem').value.trim(),amount,paid:0,date:new Date().toISOString()});persist();e.target.reset();alert('تم تسجيل الدين')});
+function payDebt(id){let d=debts.find(x=>x.id===id);if(!d)return;let left=d.amount-d.paid;let v=num(prompt('كم دفع؟ الباقي عليه '+fmt(left)+' شيكل'));if(v<=0)return;d.paid+=Math.min(v,left);persist()}
+function removeDebt(id){if(confirm('هل تريد حذف هذا الدين؟')){debts=debts.filter(d=>d.id!==id);persist()}}
 function removeRecord(id){if(confirm('هل تريد حذف هذه العملية؟')){records=records.filter(r=>r.id!==id);persist()}}
-function backup(){let blob=new Blob([JSON.stringify({app:'السراج فون',version:1,records},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='نسخة-احتياطية-السراج-فون.json';a.click();URL.revokeObjectURL(a.href)}
-el('restoreFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.records))throw Error();if(confirm('استعادة النسخة ستستبدل السجل الحالي. متابعة؟')){records=d.records;persist();alert('تمت الاستعادة')}}catch{alert('ملف النسخة الاحتياطية غير صالح')}e.target.value=''});
+function backup(){let blob=new Blob([JSON.stringify({app:'السراج فون',version:2,records,debts},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='نسخة-احتياطية-السراج-فون.json';a.click();URL.revokeObjectURL(a.href)}
+el('restoreFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.records))throw Error();if(confirm('استعادة النسخة ستستبدل السجل الحالي. متابعة؟')){records=d.records;debts=Array.isArray(d.debts)?d.debts:[];persist();alert('تمت الاستعادة')}}catch{alert('ملف النسخة الاحتياطية غير صالح')}e.target.value=''});
 function clearAll(){if(confirm('تأكيد مسح جميع العمليات؟ لا يمكن التراجع إلا بوجود نسخة احتياطية.')){records=[];persist()}}
 render();
 const PIN_KEY='alsiraj_pin_v1';let pinMode=localStorage.getItem(PIN_KEY)?'unlock':'setup';
