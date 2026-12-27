@@ -122,10 +122,10 @@ el('reportList').innerHTML=list.length?list.map(r=>saleHtml(r,false)).join(''):'
 }
 function showTab(t){['new','history','debts','reports'].forEach(x=>{el(x+'Panel').classList.toggle('hidden',x!==t);el('tab'+x[0].toUpperCase()+x.slice(1)).classList.toggle('active',x===t)})}
 function setReport(p){reportPeriod=p;['Day','Week','Month','All'].forEach(x=>el('rep'+x).classList.toggle('active',x.toLowerCase()===p));render()}
-function preview(){el('profitPreview').textContent='الربح المتوقع: '+fmt(num(el('amount').value)-num(el('cost').value))+' شيكل'}
+function preview(){const amount=num(el('amount').value),cost=num(el('cost').value);el('profitPreview').textContent='الربح المتوقع: '+fmt(amount-amount*cost/100)+' شيكل'}
 el('amount').addEventListener('input',preview);el('cost').addEventListener('input',preview);
 el('saleForm').addEventListener('submit',e=>{e.preventDefault();let amount=num(el('amount').value),cost=num(el('cost').value),phone=el('phone').value.trim();if(!phone||amount<=0||cost<0){alert('يرجى إدخال البيانات بشكل صحيح');return}
-records.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),network:el('network').value,phone,amount,cost,method:el('method').value,date:new Date().toISOString()});persist();e.target.reset();preview();alert('تم حفظ العملية على هذا الجهاز')});
+records.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),network:el('network').value,phone,amount,cost:amount*cost/100,method:el('method').value,date:new Date().toISOString()});persist();e.target.reset();preview();alert('تم حفظ العملية على هذا الجهاز')});
 el('debtForm').addEventListener('submit',e=>{e.preventDefault();let name=el('debtName').value.trim(),amount=num(el('debtAmount').value);if(!name||amount<=0){alert('اكتب اسم الزبون والمبلغ');return}
 debts.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name,phone:el('debtPhone').value.trim(),item:el('debtItem').value.trim(),amount,paid:0,date:new Date().toISOString()});persist();e.target.reset();alert('تم تسجيل الدين')});
 function payDebt(id){let d=debts.find(x=>x.id===id);if(!d)return;let left=d.amount-d.paid;let v=num(prompt('كم دفع؟ الباقي عليه '+fmt(left)+' شيكل'));if(v<=0)return;d.paid+=Math.min(v,left);persist()}
