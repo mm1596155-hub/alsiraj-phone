@@ -1,0 +1,18 @@
+{
+  "name": "السراج فون",
+  "short_name": "السراج فون",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f5f6",
+  "theme_color": "#b51f2b",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
