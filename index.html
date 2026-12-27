@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#b51f2b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>السراج فون</title>
+<style>
+:root{--red:#b51f2b;--green:#16834b;--ink:#17232b;--muted:#64717a;--bg:#f3f5f6;--line:#e2e7e9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#9f1824,var(--red));color:white;padding:22px 18px 18px;border-bottom:5px solid var(--green)}
+h1{margin:0;font-size:25px}header p{margin:7px 0 0;color:#ffe9e9;font-size:13px}
+main{max-width:760px;margin:0 auto;padding:14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:14px;box-shadow:0 2px 8px #18242b08}
+.stat small{color:var(--muted)}.stat strong{display:block;font-size:23px;margin-top:7px}.profit{color:var(--green)}
+.tabs{display:flex;gap:8px;margin:12px 0}.tabs button{flex:1}
+button{border:0;border-radius:10px;padding:12px 14px;font-weight:bold;font-size:14px;cursor:pointer;background:#e9edef;color:var(--ink)}
+button.active,.primary{background:var(--green);color:white}.danger{background:#fff0f0;color:#a31925}
+label{display:block;font-size:13px;font-weight:bold;margin:12px 0 6px}
+input,select{width:100%;padding:13px;border:1px solid #d5dcdf;border-radius:10px;font-size:16px;background:white;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hint{font-size:12px;color:var(--muted);line-height:1.7}
+.result{margin-top:12px;padding:12px;border-radius:10px;background:#edf7f0;color:var(--green);font-weight:bold}
+.sale{border-top:1px solid var(--line);padding:12px 0}.sale:first-child{border-top:0}
+.sale-top{display:flex;justify-content:space-between;gap:8px;align-items:center}.pill{background:#eaf5ee;color:var(--green);border-radius:20px;padding:5px 9px;font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
+.hidden{display:none}.empty{text-align:center;color:var(--muted);padding:25px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+@media(max-width:430px){.row{grid-template-columns:1fr}.stat strong{font-size:20px}}
+.lock-screen{position:fixed;inset:0;background:#17232b;z-index:99;display:flex;align-items:center;justify-content:center;padding:20px}
+.lock-card{width:100%;max-width:360px;background:white;border-radius:18px;padding:22px;text-align:center}
+.lock-card h2{margin:0 0 8px;color:var(--red)}.lock-card p{font-size:13px;color:var(--muted);line-height:1.7}
+.lock-card input{text-align:center;letter-spacing:8px;font-size:24px}.lock-card button{width:100%;margin-top:12px}
+</style></head>
+<body>
+<div id="lockScreen" class="lock-screen"><div class="lock-card">
+<h2>السراج فون</h2><p id="lockMessage">أنشئ رقمًا سريًا من 4 أرقام لحماية الدخول إلى البرنامج على هذا الجهاز.</p>
+<input id="pinInput" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••" autocomplete="off">
+<button id="pinButton" class="primary" onclick="submitPin()">حفظ الرقم السري</button>
+<p class="hint">تنبيه: قفل دخول أساسي للنسخة التجريبية، وليس حماية مصرفية متقدمة.</p></div></div>
+<header><h1>السراج فون</h1><p>إدارة مبيعات الرصيد والخدمات • لوحة المدير</p></header>
+<main>
+<section class="stats">
+<div class="stat"><small>إجمالي المبيعات</small><strong id="salesTotal">0.00 ش</strong></div>
+<div class="stat"><small>صافي الربح</small><strong class="profit" id="profitTotal">0.00 ش</strong></div>
+<div class="stat"><small>عدد العمليات</small><strong id="countTotal">0</strong></div>
+<div class="stat"><small>تكلفة الرصيد</small><strong id="costTotal">0.00 ش</strong></div></section>
+<div class="tabs"><button id="tabNew" class="active" onclick="showTab('new')">بيع جديد</button><button id="tabHistory" onclick="showTab('history')">سجل المبيعات</button></div>
+<section class="panel" id="newPanel"><h3 style="margin:0 0 8px">تسجيل عملية بيع</h3><form id="saleForm">
+<label>الشركة</label><select id="network"><option>جوال</option><option>أوريدو</option></select>
+<label>رقم الزبون</label><input id="phone" inputmode="tel" placeholder="أدخل رقم الهاتف" required>
+<div class="row"><div><label>قيمة البيع (شيكل)</label><input id="amount" type="number" min="0.01" step="0.01" placeholder="مثلاً 20" required></div>
+<div><label>تكلفة الرصيد (شيكل)</label><input id="cost" type="number" min="0" step="0.01" placeholder="مثلاً 19.50" required></div></div>
+<label>طريقة الدفع</label><select id="method"><option>كاش</option><option>PALPAY</option><option>جوال بي</option><option>على الحساب</option></select>
+<div class="result" id="profitPreview">الربح المتوقع: 0.00 شيكل</div>
+<div class="actions"><button class="primary" type="submit">حفظ عملية البيع</button></div>
+<p class="hint">يتم حفظ البيانات على هذا الجهاز والمتصفح فقط في هذه النسخة التجريبية. استخدم النسخة الاحتياطية بانتظام.</p>
+</form></section>
+<section class="panel hidden" id="historyPanel"><h3 style="margin:0 0 8px">سجل العمليات</h3><div id="history"></div>
+<div class="actions"><button onclick="backup()">تنزيل نسخة احتياطية</button><button onclick="document.getElementById('restoreFile').click()">استعادة نسخة</button><button class="danger" onclick="clearAll()">مسح السجل</button></div>
+<input id="restoreFile" type="file" accept="application/json" class="hidden"></section>
+<footer>السراج فون • نسخة أولية تجريبية — ليست مرتبطة بأنظمة شركات الاتصالات</footer></main>
+<script>
+const KEY='alsiraj_sales_v1';let records=JSON.parse(localStorage.getItem(KEY)||'[]');
+const el=id=>document.getElementById(id),num=v=>Number(v||0),fmt=v=>num(v).toFixed(2);
+function persist(){localStorage.setItem(KEY,JSON.stringify(records));render()}
+function render(){const sale=records.reduce((s,r)=>s+r.amount,0),cost=records.reduce((s,r)=>s+r.cost,0);
+el('salesTotal').textContent=fmt(sale)+' ش';el('costTotal').textContent=fmt(cost)+' ش';el('profitTotal').textContent=fmt(sale-cost)+' ش';el('countTotal').textContent=records.length;
+el('history').innerHTML=records.length?records.map(r=>`<div class="sale"><div class="sale-top"><b>${esc(r.network)} • ${esc(r.phone)}</b><span class="pill">${esc(r.method)}</span></div><div class="hint">البيع: ${fmt(r.amount)} ش | التكلفة: ${fmt(r.cost)} ش | الربح: <b style="color:var(--green)">${fmt(r.amount-r.cost)} ش</b></div><div class="hint">${new Date(r.date).toLocaleString('ar')}</div><div class="actions"><button class="danger" onclick="removeRecord('${r.id}')">حذف العملية</button></div></div>`).join(''):'<div class="empty">لا توجد عمليات مسجلة حتى الآن.</div>'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showTab(t){el('newPanel').classList.toggle('hidden',t!=='new');el('historyPanel').classList.toggle('hidden',t!=='history');el('tabNew').classList.toggle('active',t==='new');el('tabHistory').classList.toggle('active',t==='history')}
+function preview(){el('profitPreview').textContent='الربح المتوقع: '+fmt(num(el('amount').value)-num(el('cost').value))+' شيكل'}
+el('amount').addEventListener('input',preview);el('cost').addEventListener('input',preview);
+el('saleForm').addEventListener('submit',e=>{e.preventDefault();let amount=num(el('amount').value),cost=num(el('cost').value),phone=el('phone').value.trim();if(!phone||amount<=0||cost<0){alert('يرجى إدخال البيانات بشكل صحيح');return}
+records.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),network:el('network').value,phone,amount,cost,method:el('method').value,date:new Date().toISOString()});persist();e.target.reset();preview();alert('تم حفظ العملية على هذا الجهاز')});
+function removeRecord(id){if(confirm('هل تريد حذف هذه العملية؟')){records=records.filter(r=>r.id!==id);persist()}}
+function backup(){let blob=new Blob([JSON.stringify({app:'السراج فون',version:1,records},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='نسخة-احتياطية-السراج-فون.json';a.click();URL.revokeObjectURL(a.href)}
+el('restoreFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.records))throw Error();if(confirm('استعادة النسخة ستستبدل السجل الحالي. متابعة؟')){records=d.records;persist();alert('تمت الاستعادة')}}catch{alert('ملف النسخة الاحتياطية غير صالح')}e.target.value=''});
+function clearAll(){if(confirm('تأكيد مسح جميع العمليات؟ لا يمكن التراجع إلا بوجود نسخة احتياطية.')){records=[];persist()}}
+render();
+const PIN_KEY='alsiraj_pin_v1';let pinMode=localStorage.getItem(PIN_KEY)?'unlock':'setup';
+function setupPinScreen(){const msg=document.getElementById('lockMessage'),btn=document.getElementById('pinButton');if(pinMode==='setup'){msg.textContent='أنشئ رقمًا سريًا من 4 أرقام لحماية الدخول إلى البرنامج على هذا الجهاز.';btn.textContent='حفظ الرقم السري'}else{msg.textContent='أدخل رقمك السري لفتح برنامج السراج فون.';btn.textContent='دخول'}}
+function submitPin(){const input=document.getElementById('pinInput'),v=input.value;if(!/^\d{4}$/.test(v)){alert('أدخل 4 أرقام');return}if(pinMode==='setup'){localStorage.setItem(PIN_KEY,v);pinMode='unlock';document.getElementById('lockScreen').style.display='none'}else if(v===localStorage.getItem(PIN_KEY)){document.getElementById('lockScreen').style.display='none'}else{alert('الرقم السري غير صحيح');input.value=''}}
+setupPinScreen();if(pinMode==='unlock')document.getElementById('pinButton').textContent='دخول';
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+</script></body></html>
