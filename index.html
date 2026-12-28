@@ -96,3 +96,36 @@ else{var p=S.prods[+v];if(!p||q>p.q)return alert('المخزون ما بكفي')
 p.q-=q;profit=pr-q*p.c;note=p.n}
 S.ops.unshift({d:td(),t:debt?'بيع دين':'بيع كاش',n:$('sn').value,p:$('sph').value,a:pr,pr:profit,q:q,note:note});
 save();show('home')}
+function pay(ph){var c=S.custs[ph],a=+prompt('كم دفع؟ عليه '+c.debt);
+if(!a||a<0)return;if(a>c.debt)a=c.debt;c.debt-=a;
+S.ops.unshift({d:td(),t:'دفعة',n:c.n,p:ph,a:a});save()}
+function backup(){prompt('انسخ النسخة واحفظها عندك',JSON.stringify(S))}
+function restore(){var t=prompt('الصق النسخة الاحتياطية');
+if(!t)return;try{S=JSON.parse(t);save();alert('تمت الاستعادة')}catch(e){alert('النسخة غلط')}}
+function render(){var profit=0,count=0,buy=0,sold=0,debts=0,i,o,c,h='';
+for(i=0;i<S.ops.length;i++){o=S.ops[i];if(o.d==td()){
+profit+=o.pr||0;
+if(o.t.indexOf('بيع')>-1){count++;if(o.note=='جوال'||o.note=='أوريدو')sold+=o.q||0}
+if(o.t=='شراء
+  h='';for(i=0;i<S.ops.length&&i<20;i++){o=S.ops[i];
+h+='<div class="row">'+o.t+' '+(o.note||'')+' '+(o.n||'')+' '+(o.p||'')+' <b>'+o.a+' ₪</b></div>'}
+$('log').innerHTML=h||'لا توجد حركات';
+h='<option value="j">رصيد جوال - متوفر '+S.j.bal+'</option>';
+h+='<option value="o">رصيد أوريدو - متوفر '+S.o.bal+'</option>';
+for(i=0;i<S.prods.length;i++)h+='<option value="'+i+'">'+S.prods[i].n+' - متوفر '+S.prods[i].q+'</option>';
+$('sp').innerHTML=h;
+h='';for(i=0;i<S.prods.length;i++)h+='<div class="row">'+S.prods[i].n+' - متوفر '+S.prods[i].q+' - بيع '+S.prods[i].pr+' ₪</div>';
+$('plist').innerHTML=h||'لا يوجد منتجات';
+var q=$('q').value.trim();h='';
+for(var ph in S.custs){c=S.custs[ph];
+if(c.n.indexOf(q)>-1||c.p.indexOf(q)>-1){
+h+='<div class="card"><b>'+c.n+'</b><br>'+c.p+'<br>'+(c.debt?'عليه '+c.debt+' ₪':'دفع ✓');
+if(c.debt)h+='<button class="btn" onclick="pay(\''+c.p+'\')">تسجيل دفعة</button>';
+h+='</div>'}}
+$('clist').innerHTML=h||'لا يوجد زبائن';
+$('rep').innerHTML='الربح: <b>'+profit.toFixed(2)+' ₪</b><br>حركات البيع: <b>'+count+'</b><br>شراء اليوم: <b>'+buy+' ₪</b><br>المباع: <b>'+sold+'</b><br>جوال: <b>'+S.j.bal+'</b><br>أوريدو: <b>'+S.o.bal+'</b><br>الديون: <b>'+debts+' ₪</b>';
+h='';for(var p2 in S.custs){c=S.custs[p2];
+if(c.debt>0)h+='<div class="row">'+c.n+' - '+c.p+' - <b>'+c.debt+' ₪</b></div>'}
+$('unpaid').innerHTML=h||'الكل دافع ✓'}
+render();
+</script></body></html>
