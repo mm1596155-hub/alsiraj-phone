@@ -4,93 +4,58 @@
 <title>السراج فون</title><link rel="manifest" href="manifest.json">
 <style>
 body{font-family:Arial;background:#eef4fb;margin:0;padding:12px;color:#123}
-header{background:linear-gradient(135deg,#1565c0,#42a5f5);color:#fff;padding:18px;border-radius:18px;text-align:center}
+header{background:#1565c0;color:#fff;padding:18px;border-radius:18px;text-align:center}
 .card{background:#fff;border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 2px 8px #0002}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.num{font-size:23px;font-weight:bold;color:#1565c0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.num{font-size:23px;font-weight:bold;color:#1565c0}
 button{background:#1565c0;color:#fff;border:0;padding:13px;border-radius:12px;width:100%;font-size:16px;margin:5px 0}
 .green{background:#16a34a}.red{color:#dc2626}.ok{color:#16a34a}
 input,select{width:100%;box-sizing:border-box;padding:13px;margin:6px 0;border:1px solid #ccc;border-radius:12px;font-size:16px}
-.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.nav button{font-size:14px;padding:11px 2px}
-.hide{display:none}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.nav button{font-size:14px;padding:11px 2px}.hide{display:none}
 </style></head><body>
 <header><h1>السراج فون</h1><p>إدارة مبيعات وخدمات الاتصال</p></header>
 <div class="nav">
-<button onclick="show('home')">الرئيسية</button><button onclick="show('sales')">المبيعات</button>
-<button onclick="show('stock')">المخزون</button><button onclick="show('rasidi')">رصيدي</button>
-<button onclick="show('cust')">الزبائن</button><button onclick="show('services')">الخدمات</button>
-<button onclick="show('report')">التقرير</button><button onclick="backup()">نسخ احتياطي</button>
+<button onclick="show('home')">الرئيسية</button>
+<button onclick="show('sales')">المبيعات</button>
+<button onclick="show('stock')">المخزون</button>
+<button onclick="show('rasidi')">رصيدي</button>
+<button onclick="show('cust')">الزبائن</button>
+<button onclick="show('services')">الخدمات</button>
+<button onclick="show('report')">التقرير</button>
+<button onclick="backup()">نسخ احتياطي</button>
 </div>
-
 <section id="home"><div class="grid" id="summary"></div>
 <div class="card"><h3>سجل آخر العمليات</h3><div id="log"></div></div></section>
-
 <section id="sales" class="hide"><div class="card"><h3>بيع منتج</h3>
 <select id="saleProduct"></select>
-<input id="saleName" placeholder="اسم الزبون"><input id="salePhone" placeholder="رقم الزبون">
-<input id="saleQty" type="number" placeholder="الكمية"><input id="salePrice" type="number" placeholder="سعر البيع الكلي ₪">
+<input id="saleName" placeholder="اسم الزبون">
+<input id="salePhone" placeholder="رقم الزبون">
+<input id="saleQty" type="number" placeholder="الكمية">
+<input id="salePrice" type="number" placeholder="سعر البيع الكلي">
 <select id="saleType"><option value="cash">دفع كاش</option><option value="debt">دين</option></select>
 <button class="green" onclick="sellProduct()">حفظ البيع</button></div></section>
-
 <section id="stock" class="hide"><div class="card"><h3>إضافة للمخزون</h3>
-<input id="pName" placeholder="اسم المنتج"><input id="pQty" type="number" placeholder="الكمية">
-<input id="pCost" type="number" placeholder="سعر تكلفة الوحدة ₪"><input id="pPrice" type="number" placeholder="سعر بيع الوحدة ₪">
+<input id="pName" placeholder="اسم المنتج">
+<input id="pQty" type="number" placeholder="الكمية">
+<input id="pCost" type="number" placeholder="تكلفة الوحدة">
+<input id="pPrice" type="number" placeholder="سعر بيع الوحدة">
 <button onclick="addProduct()">إضافة</button><div id="products"></div></div></section>
-
 <section id="rasidi" class="hide">
 <div class="card"><h3>شراء رصيد</h3>
-<input id="bQty" type="number" placeholder="كمية الرصيد"><input id="bCost" type="number" placeholder="التكلفة ₪">
+<input id="bQty" type="number" placeholder="كمية الرصيد">
+<input id="bCost" type="number" placeholder="التكلفة">
 <button onclick="buyBalance()">حفظ الشراء</button></div>
 <div class="card"><h3>بيع رصيد</h3>
-<input id="rName" placeholder="اسم الزبون"><input id="rPhone" placeholder="رقم الزبون">
-<input id="rQty" type="number" placeholder="كمية الرصيد"><input id="rPrice" type="number" placeholder="سعر البيع ₪">
+<input id="rName" placeholder="اسم الزبون">
+<input id="rPhone" placeholder="رقم الزبون">
+<input id="rQty" type="number" placeholder="كمية الرصيد">
+<input id="rPrice" type="number" placeholder="سعر البيع">
 <select id="rType"><option value="cash">دفع كاش</option><option value="debt">دين</option></select>
 <button class="green" onclick="sellBalance()">حفظ البيع</button></div></section>
-
 <section id="cust" class="hide"><div class="card"><h3>الزبائن والديون</h3>
-<input id="search" placeholder="بحث بالاسم أو الرقم" oninput="render()"><div id="customers"></div></div></section>
-
+<input id="search" placeholder="بحث بالاسم أو الرقم" oninput="render()">
+<div id="customers"></div></div></section>
 <section id="services" class="hide"><div class="card"><h3>خدمة اتصال</h3>
-<input id="svName" placeholder="نوع الخدمة: شحن، تحويل، صيانة...">
-<input id="svCust" placeholder="اسم الزبون"><input id="svPhone" placeholder="رقم الزبون">
-<input id="svPrice" type="number" placeholder="المبلغ ₪"><input id="svProfit" type="number" placeholder="الربح ₪">
-<select id="svType"><option value="cash">دفع كاش</option><option value="debt">دين</option></select>
-<button class="green" onclick="addService()">حفظ الخدمة</button></div></section>
-
-<section id="report" class="hide"><div class="card"><h3>تقرير اليوم</h3><div id="today"></div>
-<h3>مين ما دفع</h3><div id="unpaid"></div><h3>مين دفع اليوم</h3><div id="paid"></div></div></section>
-
-<script>
-let S=JSON.parse(localStorage.getItem('alsiraj2')||'{"balance":0,"avgCost":0,"products":[],"customers":{},"ops":[]}');
-const $=i=>document.getElementById(i),today=()=>new Date().toISOString().slice(0,10);
-function save(){localStorage.setItem('alsiraj2',JSON.stringify(S));render()}
-function show(id){['home','sales','stock','rasidi','cust','services','report'].forEach(x=>$(x).classList.toggle('hide',x!=id));render()}
-function customer(name,phone,debt){if(!name||!phone)return false;
- if(!S.customers[phone])S.customers[phone]={name,phone,debt:0};
- S.customers[phone].name=name;S.customers[phone].debt+=debt||0;return true}
-function addProduct(){let n=$('pName').value.trim(),q=+$('pQty').value;
- if(!n||!q)return alert('عبّي الاسم والكمية');
- S.products.push({name:n,qty:q,cost:+$('pCost').value||0,price:+$('pPrice').value||0});save();alert('تمت الإضافة')}
-function sellProduct(){let p=S.products[+$('saleProduct').value],q=+$('saleQty').value,price=+$('salePrice').value;
- if(!p||!q||!price)return alert('عبّي بيانات البيع');if(q>p.qty)return alert('المخزون ما بكفي');
- let debt=$('saleType').value=='debt';
- if(!customer($('saleName').value.trim(),$('salePhone').value.trim(),debt?price:0))return alert('عبّي الزبون ورقمه');
- p.qty-=q;S.ops.unshift({d:today(),t:debt?'بيع منتج دين':'بيع منتج كاش',name:$('saleName').value,phone:$('salePhone').value,amount:price,profit:price-q*p.cost,note:p.name});save();show('home')}
-function buyBalance(){let q=+$('bQty').value,c=+$('bCost').value;if(!q||!c)return alert('عبّي الكمية والتكلفة');
- S.avgCost=(S.balance*S.avgCost+c)/(S.balance+q);S.balance+=q;
- S.ops.unshift({d:today(),t:'شراء رصيد',amount:c,q});save();show('home')}
-function sellBalance(){let q=+$('rQty').value,p=+$('rPrice').value,debt=$('rType').value=='debt';
- if(!q||!p)return alert('عبّي الكمية والسعر');if(q>S.balance)return alert('الرصيد ما بكفي');
- if(!customer($('rName').value.trim(),$('rPhone').value.trim(),debt?p:0))return alert('عبّي الزبون ورقمه');
- S.balance-=q;S.ops.unshift({d:today(),t:debt?'بيع رصيد دين':'بيع رصيد كاش',name:$('rName').value,phone:$('rPhone').value,amount:p,profit:p-q*S.avgCost});save();show('home')}
-function addService(){let p=+$('svPrice').value,debt=$('svType').value=='debt';
- if(!$('svName').value||!p)return alert('عبّي الخدمة والمبلغ');
- if(!customer($('svCust').value.trim(),$('svPhone').value.trim(),debt?p:0))return alert('عبّي الزبون ورقمه');
- S.ops.unshift({d:today(),t:debt?'خدمة دين':'خدمة كاش',name:$('svCust').value,phone:$('svPhone').value,amount:p,profit:+$('svProfit').value||0,note:$('svName').value});save();show('home')}
-function pay(phone){let c=S.customers[phone],a=+prompt('كم دفع '+c.name+'؟ عليه '+c.debt+' ₪');
- if(!a||a<=0)return;a=Math.min(a,c.debt);c.debt-=a;
- S.ops.unshift({d:today(),t:'دفعة',name:c.name,phone,amount:a});save()}
-function backup(){let a=document.createElement('a');
- a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));
- a.download='alsiraj-backup.json';a.click()}
-function render(){let ops=S.ops.filter(o=>o.d==today());
- let sales=ops.filter(o=>o.t.includes('بيع')||o.t.includes('خدمة')).reduce((a,o)=>a
+<input id="svName" placeholder="نوع الخدمة">
+<input id="svCust" placeholder
