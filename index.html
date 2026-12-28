@@ -144,4 +144,13 @@ h='';for(i=0;i<S.prods.length;i++)
 h+='<div class="row">'+S.prods[i].n+' - متوفر '+S.prods[i].q+'</div>';
 $('plist').innerHTML=h||'لا يوجد منتجات';
 var q=$('q').value.trim();h='';
-for(var ph in S.custs){c
+var h='';
+for(var ph in S.custs){var c=S.custs[ph];
+if(q&&c.n.indexOf(q)<0&&ph.indexOf(q)<0)continue;
+h+='<div class=row><span>'+c.n+'<br><small>'+ph+'</small></span><b>'+c.d+'₪</b></div>'}
+$('clist').innerHTML=h||'لا يوجد زبائن';
+}
+render();
+</script>
+</body>
+</html>
