@@ -115,7 +115,7 @@ if(!a||a<0)return;if(a>c.debt)a=c.debt;c.debt-=a;
 S.ops.unshift({d:td(),t:'دفعة',n:c.n,p:ph,a:a});save()}
 function backup(){prompt('انسخ النسخة واحفظها',JSON.stringify(S))}
 function restore(){var t=prompt('الصق النسخة الاحتياطية');if(!t)return;
-try{S=
+try{S=JSON.parse(t);save()}catch(e){alert('غلط')}}
  function render(){var profit=0,count=0,buy=0,sold=0,debts=0,i,o,c,h='';
 for(i=0;i<S.ops.length;i++){o=S.ops[i];if(o.d==td()){
 profit+=o.pr||0;
