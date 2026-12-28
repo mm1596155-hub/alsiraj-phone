@@ -1,21 +1,23 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>السراج فون - إدارة الرصيد</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>السراج فون</title>
 <style>
-*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#eef6f1;padding:12px;color:#222}
+*{box-sizing:border-box;font-family:Arial}
+body{margin:0;background:#eef6f1;padding:12px}
 .head{background:linear-gradient(90deg,#e8b93d,#0a8a6a);color:#fff;border-radius:16px;padding:18px}
-.head h1{margin:0;font-size:30px}.head p{margin:4px 0 0}
-.box{background:#fff;border-radius:16px;padding:14px;margin-top:14px;box-shadow:0 2px 8px #0001}
+.head h1{margin:0;font-size:30px}
+.box{background:#fff;border-radius:16px;padding:14px;margin-top:14px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.card{border:1px solid #ddd;border-top:4px solid #0a8a6a;border-radius:12px;padding:14px;background:#fff}
-.card small{color:#777}.num{font-size:25px;font-weight:bold;margin-top:8px}
-.tool{border:0;color:#fff;border-radius:12px;padding:20px 12px;font-size:19px;font-weight:bold}
+.card{border:1px solid #ddd;border-top:4px solid #0a8a6a;border-radius:12px;padding:14px}
+.num{font-size:25px;font-weight:bold;margin-top:8px}
+.tool{border:0;color:#fff;border-radius:12px;padding:20px 8px;font-size:18px;font-weight:bold}
 input,select{width:100%;padding:14px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:17px}
 .btn{width:100%;padding:15px;border:0;border-radius:12px;background:#0a8a6a;color:#fff;font-size:18px;font-weight:bold;margin-top:8px}
 .back{background:#eee;color:#222}.hide{display:none}
 .row{border-bottom:1px solid #eee;padding:10px 0}
 </style></head><body>
-<div class="head"><h1>₪ إدارة الرصيد</h1><p>السراج فون - متابعة الرصيد والأرباح</p></div>
+<div class="head"><h1>₪ إدارة الرصيد</h1><p>السراج فون</p></div>
 <div id="home">
 <div class="box"><div class="grid" id="sum"></div></div>
 <div class="box"><h2>أدوات</h2><div class="grid">
@@ -35,35 +37,45 @@ input,select{width:100%;padding:14px;margin:6px 0;border:1px solid #ccc;border-r
 <div id="sell" class="box hide"><h2>🛒 بيع رصيد / منتج</h2>
 <select id="sp"></select>
 <input id="sn" placeholder="اسم الزبون">
-<input id="sph" placeholder="رقم الزبون" inputmode="tel">
-<input id="sq" type="number" placeholder="الكمية / قيمة الرصيد">
-<input id="spr" type="number" placeholder="المبلغ المطلوب ₪">
-<select id="st"><option value="cash">كاش</option><option value="debt">دين</option></select>
+<input id="sph" placeholder="رقم الزبون">
+<input id="sq" type="number" placeholder="الكمية">
+<input id="spr" type="number" placeholder="المبلغ المطلوب">
+<select id="st"><option value="cash">كاش</option>
+<option value="debt">دين</option></select>
 <button class="btn" onclick="sell()">حفظ البيع</button>
 <button class="btn back" onclick="show('home')">رجوع</button></div>
-
 <div id="add" class="box hide"><h2>＋ إضافة رصيد</h2>
-<select id="ac"><option value="j">رصيد جوال</option><option value="o">رصيد أوريدو</option></select>
-<input id="aq" type="number" placeholder="كمية الرصيد المضافة">
-<input id="acost" type="number" placeholder="تكلفة الشراء الكاملة ₪">
+<select id="ac"><option value="j">رصيد جوال</option>
+<option value="o">رصيد أوريدو</option></select>
+<input id="aq" type="number" placeholder="كمية الرصيد">
+<input id="acost" type="number" placeholder="تكلفة الشراء">
 <button class="btn" onclick="buyB()">حفظ الإضافة</button>
 <button class="btn back" onclick="show('home')">رجوع</button></div>
 <div id="settle" class="box hide"><h2>⚖ تسوية الرصيد</h2>
-<select id="tc"><option value="j">رصيد جوال</option><option value="o">رصيد أوريدو</option></select>
-<input id="tq" type="number" placeholder="الرصيد الفعلي الموجود هلا">
+<select id="tc"><option value="j">رصيد جوال</option>
+<option value="o">رصيد أوريدو</option></select>
+<input id="tq" type="number" placeholder="الرصيد الفعلي هلا">
 <button class="btn" onclick="settle()">حفظ التسوية</button>
 <button class="btn back" onclick="show('home')">رجوع</button></div>
-
 <div id="cust" class="box hide"><h2>👥 الزبائن والبحث</h2>
 <input id="q" placeholder="ابحث بالاسم أو الرقم" oninput="render()">
 <div id="clist"></div>
 <button class="btn back" onclick="show('home')">رجوع</button></div>
-
 <div id="stock" class="box hide"><h2>📦 المخزون</h2>
 <input id="pn" placeholder="اسم المنتج">
-<input id="pq" type="number" placeholder="
-  <script>
-var S=null;try{S=JSON.parse(localStorage.getItem('alsiraj4'))}catch(e){}
+<input id="pq" type="number" placeholder="الكمية">
+<input id="pc" type="number" placeholder="تكلفة الوحدة">
+<input id="pp" type="number" placeholder="سعر البيع">
+<button class="btn" onclick="addP()">إضافة منتج</button>
+<div id="plist"></div>
+<button class="btn back" onclick="show('home')">رجوع</button></div>
+<div id="report" class="box hide"><h2>📊 تقارير اليوم</h2>
+<div id="rep"></div><h3>💸 اللي ما دفعوا</h3>
+<div id="unpaid"></div>
+<button class="btn back" onclick="show('home')">رجوع</button></div>
+<script>
+var S=null;
+try{S=JSON.parse(localStorage.getItem('alsiraj4'))}catch(e){}
 if(!S)S={j:{bal:0,avg:0},o:{bal:0,avg:0},prods:[],custs:{},ops:[]};
 function $(i){return document.getElementById(i)}
 function td(){return new Date().toISOString().slice(0,10)}
@@ -74,7 +86,7 @@ render()}
 function cust(n,p,d){if(!n||!p)return 0;
 if(!S.custs[p])S.custs[p]={n:n,p:p,debt:0};
 S.custs[p].n=n;S.custs[p].debt+=d;return 1}
-function addP(){if(!$('pn').value||!$('pq').value)return alert('عبي الاسم والكمية');
+  function addP(){if(!$('pn').value||!$('pq').value)return alert('عبي الاسم والكمية');
 S.prods.push({n:$('pn').value,q:+$('pq').value,c:+$('pc').value||0,pr:+$('pp').value||0});
 save();alert('تمت الإضافة')}
 function buyB(){var c=S[$('ac').value],q=+$('aq').value,cost=+$('acost').value;
@@ -82,10 +94,12 @@ if(!q||!cost)return alert('عبي الكمية والتكلفة');
 c.avg=(c.bal*c.avg+cost)/(c.bal+q);c.bal+=q;
 S.ops.unshift({d:td(),t:'شراء',note:$('ac').value=='j'?'جوال':'أوريدو',a:cost,q:q});
 save();show('home')}
-function settle(){var c=S[$('tc').value];if($('tq').value==='')return alert('عبي الرصيد الفعلي');
-c.bal=+$('tq').value;S.ops.unshift({d:td(),t:'تسوية',note:$('tc').value=='j'?'جوال':'أوريدو',a:c.bal});
+function settle(){var c=S[$('tc').value];
+if($('tq').value==='')return alert('عبي الرصيد الفعلي');
+c.bal=+$('tq').value;
+S.ops.unshift({d:td(),t:'تسوية',note:$('tc').value=='j'?'جوال':'أوريدو',a:c.bal});
 save();show('home')}
-function sell(){var v=$('sp').value,q=+$('sq').value,pr=+$('spr').value;
+  function sell(){var v=$('sp').value,q=+$('sq').value,pr=+$('spr').value;
 var debt=$('st').value=='debt';
 if(!q||!pr)return alert('عبي الكمية والمبلغ');
 if(!cust($('sn').value.trim(),$('sph').value.trim(),debt?pr:0))return alert('عبي الزبون ورقمه');
@@ -99,33 +113,35 @@ save();show('home')}
 function pay(ph){var c=S.custs[ph],a=+prompt('كم دفع؟ عليه '+c.debt);
 if(!a||a<0)return;if(a>c.debt)a=c.debt;c.debt-=a;
 S.ops.unshift({d:td(),t:'دفعة',n:c.n,p:ph,a:a});save()}
-function backup(){prompt('انسخ النسخة واحفظها عندك',JSON.stringify(S))}
-function restore(){var t=prompt('الصق النسخة الاحتياطية');
-if(!t)return;try{S=JSON.parse(t);save();alert('تمت الاستعادة')}catch(e){alert('النسخة غلط')}}
-function render(){var profit=0,count=0,buy=0,sold=0,debts=0,i,o,c,h='';
+function backup(){prompt('انسخ النسخة واحفظها',JSON.stringify(S))}
+function restore(){var t=prompt('الصق النسخة الاحتياطية');if(!t)return;
+try{S=
+ function render(){var profit=0,count=0,buy=0,sold=0,debts=0,i,o,c,h='';
 for(i=0;i<S.ops.length;i++){o=S.ops[i];if(o.d==td()){
 profit+=o.pr||0;
-if(o.t.indexOf('بيع')>-1){count++;if(o.note=='جوال'||o.note=='أوريدو')sold+=o.q||0}
-if(o.t=='شراء
-  h='';for(i=0;i<S.ops.length&&i<20;i++){o=S.ops[i];
-h+='<div class="row">'+o.t+' '+(o.note||'')+' '+(o.n||'')+' '+(o.p||'')+' <b>'+o.a+' ₪</b></div>'}
+if(o.t.indexOf('بيع')>-1){count++;
+if(o.note=='جوال'||o.note=='أوريدو')sold+=o.q||0}
+if(o.t=='شراء')buy+=o.a}}
+for(var k in S.custs)debts+=S.custs[k].debt;
+var n=(S.j.avg?1:0)+(S.o.avg?1:0);
+var pct=n?((S.j.avg+S.o.avg)/n*100).toFixed(1)+'%':'-';
+var cards=[['أرباح اليوم',profit.toFixed(2)],['حركات البيع',count],
+['شراء الرصيد اليوم',buy],['نسبة الدفعة الحالية',pct],
+['الرصيد المباع اليوم',sold],['الرصيد المتبقي',S.j.bal+S.o.bal],
+['رصيد جوال',S.j.bal],['رصيد أوريدو',S.o.bal],['الديون',debts]];
+h='';for(i=0;i<cards.length;i++)
+h+='<div class="card">'+cards[i][0]+'<div class="num">'+cards[i][1]+'</div></div>';
+$('sum').innerHTML=h; 
+                   h='';for(i=0;i<S.ops.length&&i<20;i++){o=S.ops[i];
+h+='<div class="row">'+o.t+' '+(o.note||'')+' '+(o.n||'')+' '+(o.p||'')+' <b>'+o.a+'</b></div>'}
 $('log').innerHTML=h||'لا توجد حركات';
-h='<option value="j">رصيد جوال - متوفر '+S.j.bal+'</option>';
-h+='<option value="o">رصيد أوريدو - متوفر '+S.o.bal+'</option>';
-for(i=0;i<S.prods.length;i++)h+='<option value="'+i+'">'+S.prods[i].n+' - متوفر '+S.prods[i].q+'</option>';
+h='<option value="j">رصيد جوال - '+S.j.bal+'</option>';
+h+='<option value="o">رصيد أوريدو - '+S.o.bal+'</option>';
+for(i=0;i<S.prods.length;i++)
+h+='<option value="'+i+'">'+S.prods[i].n+' - '+S.prods[i].q+'</option>';
 $('sp').innerHTML=h;
-h='';for(i=0;i<S.prods.length;i++)h+='<div class="row">'+S.prods[i].n+' - متوفر '+S.prods[i].q+' - بيع '+S.prods[i].pr+' ₪</div>';
+h='';for(i=0;i<S.prods.length;i++)
+h+='<div class="row">'+S.prods[i].n+' - متوفر '+S.prods[i].q+'</div>';
 $('plist').innerHTML=h||'لا يوجد منتجات';
 var q=$('q').value.trim();h='';
-for(var ph in S.custs){c=S.custs[ph];
-if(c.n.indexOf(q)>-1||c.p.indexOf(q)>-1){
-h+='<div class="card"><b>'+c.n+'</b><br>'+c.p+'<br>'+(c.debt?'عليه '+c.debt+' ₪':'دفع ✓');
-if(c.debt)h+='<button class="btn" onclick="pay(\''+c.p+'\')">تسجيل دفعة</button>';
-h+='</div>'}}
-$('clist').innerHTML=h||'لا يوجد زبائن';
-$('rep').innerHTML='الربح: <b>'+profit.toFixed(2)+' ₪</b><br>حركات البيع: <b>'+count+'</b><br>شراء اليوم: <b>'+buy+' ₪</b><br>المباع: <b>'+sold+'</b><br>جوال: <b>'+S.j.bal+'</b><br>أوريدو: <b>'+S.o.bal+'</b><br>الديون: <b>'+debts+' ₪</b>';
-h='';for(var p2 in S.custs){c=S.custs[p2];
-if(c.debt>0)h+='<div class="row">'+c.n+' - '+c.p+' - <b>'+c.debt+' ₪</b></div>'}
-$('unpaid').innerHTML=h||'الكل دافع ✓'}
-render();
-</script></body></html>
+for(var ph in S.custs){c
