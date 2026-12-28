@@ -1,32 +1,114 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>السراج فون</title><link rel="manifest" href="manifest.json">
-<style>body{font-family:Arial;background:#eef4fb;margin:0;padding:10px}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>السراج فون</title>
+<link rel="manifest" href="manifest.json">
+<style>
+body{font-family:Arial;background:#eef4fb;margin:0;padding:10px}
 header{background:#1565c0;color:#fff;padding:15px;border-radius:15px;text-align:center}
 .card{background:#fff;border-radius:14px;padding:12px;margin:8px 0}
-button{background:#1565c0;color:#fff;border:0;padding:12px;border-radius:10px;width:100%;margin:4px 0;font-size:15px}
-.g{background:#16a34a}input,select{width:100%;box-sizing:border-box;padding:12px;margin:5px 0;border:1px solid #ccc;border-radius:10px}
-.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.hide{display:none}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.num{font-size:22px;font-weight:bold;color:#1565c0}
+button{background:#1565c0;color:#fff;border:0;padding:12px;border-radius:10px;width:100%;margin:4px 0}
+.g{background:#16a34a}
+input,select{width:100%;box-sizing:border-box;padding:12px;margin:5px 0;border:1px solid #ccc;border-radius:10px}
+.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.hide{display:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.num{font-size:22px;font-weight:bold;color:#1565c0}
 </style></head><body>
 <header><h1>السراج فون</h1></header>
 <div class="nav">
-<button onclick="show('home')">الرئيسية</button><button onclick="show('stock')">المخزون</button>
-<button onclick="show('rasidi')">رصيدي</button><button onclick="show('sales')">المبيعات</button>
-<button onclick="show('cust')">الزبائن والديون</button><button onclick="show('report')">التقرير</button>
+<button onclick="show('home')">الرئيسية</button>
+<button onclick="show('stock')">المخزون</button>
+<button onclick="show('rasidi')">رصيدي</button>
+<button onclick="show('sales')">المبيعات</button>
+<button onclick="show('cust')">الزبائن والديون</button>
+<button onclick="show('report')">التقرير</button>
 </div>
 <section id="home"><div class="grid" id="sum"></div>
 <div class="card"><h3>آخر العمليات</h3><div id="log"></div></div></section>
 <section id="stock" class="hide"><div class="card"><h3>إضافة منتج</h3>
-<input id="pn" placeholder="اسم المنتج"><input id="pq" type="number" placeholder="الكمية">
-<input id="pc" type="number" placeholder="تكلفة الوحدة"><input id="pp" type="number" placeholder="سعر بيع الوحدة">
+<input id="pn" placeholder="اسم المنتج">
+<input id="pq" type="number" placeholder="الكمية">
+<input id="pc" type="number" placeholder="تكلفة الوحدة">
+<input id="pp" type="number" placeholder="سعر بيع الوحدة">
 <button onclick="addP()">إضافة</button><div id="plist"></div></div></section>
 <section id="sales" class="hide"><div class="card"><h3>بيع</h3>
-<select id="sp"></select><input id="sn" placeholder="اسم الزبون">
-<input id="sph" placeholder="رقم الزبون"><input id="sq" type="number" placeholder="الكمية / كمية الرصيد">
+<select id="sp"></select>
+<input id="sn" placeholder="اسم الزبون">
+<input id="sph" placeholder="رقم الزبون">
+<input id="sq" type="number" placeholder="الكمية">
 <input id="spr" type="number" placeholder="المبلغ">
-<select id="st"><option value="cash">كاش</option><option value="debt">دين</option></select>
-<button class="g" onclick="sell()">حفظ البيع</button>
-<p>لبيع رصيد اختار: رصيدي من القائمة</p></div></section>
+<select id="st"><option value="cash">كاش</option>
+<option value="debt">دين</option></select>
+<button class="g" onclick="sell()">حفظ البيع</button></div></section>
 <section id="rasidi" class="hide"><div class="card"><h3>شراء رصيد</h3>
-<input id="bq" type
+<input id="bq" type="number" placeholder="كمية الرصيد">
+<input id="bc" type="number" placeholder="التكلفة">
+<button onclick="buyB()">حفظ الشراء</button></div></section>
+<section id="cust" class="hide"><div class="card"><h3>الزبائن</h3>
+<input id="q" placeholder="بحث" oninput="render()">
+<div id="clist"></div></div></section>
+<section id="report" class="hide"><div class="card">
+<h3>تقرير اليوم</h3><div id="rep"></div>
+<h3>مين ما دفع</h3><div id="unpaid"></div></div></section>
+<script>
+var S=null;
+try{S=JSON.parse(localStorage.getItem('alsiraj3'))}catch(e){}
+if(!S)S={bal:0,avg:0,prods:[],custs:{},ops:[]};
+function $(i){return document.getElementById(i)}
+function td(){return new Date().toISOString().slice(0,10)}
+function save(){localStorage.setItem('alsiraj3',JSON.stringify(S));render()}
+function show(id){var a=['home','stock','rasidi','sales','cust','report'];
+for(var i=0;i<6;i++)$(a[i]).className=a[i]==id?'':'hide';render()}
+function cust(n,p,d){if(!n||!p)return 0;
+if(!S.custs[p])S.custs[p]={n:n,p:p,debt:0};
+S.custs[p].n=n;S.custs[p].debt+=d;return 1}
+function addP(){if(!$('pn').value||!$('pq').value)return alert('عبي الاسم والكمية');
+S.prods.push({n:$('pn').value,q:+$('pq').value,c:+$('pc').value||0,pr:+$('pp').value||0});
+save();alert('تمت الاضافة')}
+function buyB(){var q=+$('bq').value,c=+$('bc').value;
+if(!q||!c)return alert('عبي الكمية والتكلفة');
+S.avg=(S.bal*S.avg+c)/(S.bal+q);S.bal+=q;
+S.ops.unshift({d:td(),t:'شراء رصيد',a:c});save();show('home')}
+function sell(){var v=$('sp').value,q=+$('sq').value,pr=+$('spr').value;
+var debt=$('st').value=='debt';
+if(!q||!pr)return alert('عبي الكمية والمبلغ');
+if(!cust($('sn').value.trim(),$('sph').value.trim(),debt?pr:0))return alert('عبي الزبون ورقمه');
+var profit,note;
+if(v=='bal'){if(q>S.bal)return alert('الرصيد ما بكفي');
+S.bal-=q;profit=pr-q*S.avg;note='رصيد'}
+else{var p=S.prods[+v];if(!p||q>p.q)return alert('المخزون ما بكفي');
+p.q-=q;profit=pr-q*p.c;note=p.n}
+S.ops.unshift({d:td(),t:debt?'بيع دين':'بيع كاش',n:$('sn').value,p:$('sph').value,a:pr,pr:profit,note:note});
+save();show('home')}
+  function pay(ph){var c=S.custs[ph],a=+prompt('كم دفع؟ عليه '+c.debt);
+if(!a||a<0)return;if(a>c.debt)a=c.debt;c.debt-=a;
+S.ops.unshift({d:td(),t:'دفعة',n:c.n,p:ph,a:a});save()}
+function render(){var sales=0,profit=0,debts=0,i,o,c,h='';
+for(i=0;i<S.ops.length;i++){o=S.ops[i];if(o.d==td()){
+if(o.t.indexOf('بيع')>-1)sales+=o.a;profit+=o.pr||0}}
+for(var k in S.custs)debts+=S.custs[k].debt;
+var cards=[['مبيعات اليوم',sales],['ربح اليوم',profit.toFixed(2)],['الرصيد',S.bal],['الديون',debts]];
+h='';for(i=0;i<4;i++)h+='<div class="card">'+cards[i][0]+'<div class="num">'+cards[i][1]+'</div></div>';
+$('sum').innerHTML=h;
+h='';for(i=0;i<S.ops.length&&i<20;i++){o=S.ops[i];
+h+='<p>'+o.t+' '+(o.note||'')+' '+(o.n||'')+' '+(o.p||'')+' <b>'+o.a+'</b></p>'}
+$('log').innerHTML=h||'لا توجد عمليات';
+h='<option value="bal">رصيدي - متوفر '+S.bal+'</option>';
+for(i=0;i<S.prods.length;i++)h+='<option value="'+i+'">'+S.prods[i].n+' - متوفر '+S.prods[i].q+'</option>';
+$('sp').innerHTML=h;
+h='';for(i=0;i<S.prods.length;i++)h+='<p>'+S.prods[i].n+' - متوفر '+S.prods[i].q+'</p>';
+$('plist').innerHTML=h;
+var q=$('q').value.trim();h='';
+for(var ph in S.custs){c=S.custs[ph];
+if(c.n.indexOf(q)>-1||c.p.indexOf(q)>-1){
+h+='<div class="card"><b>'+c.n+'</b><br>'+c.p+'<br>'+(c.debt?'عليه '+c.debt:'دفع');
+if(c.debt)h+='<button class="g" onclick="pay(\''+c.p+'\')">تسجيل دفعة</button>';
+h+='</div>'}}
+$('clist').innerHTML=h||'لا يوجد زبائن';
+$('rep').innerHTML='البيع: <b>'+sales+'</b><br>الربح: <b>'+profit.toFixed(2)+'</b><br>الرصيد: <b>'+S.bal+'</b><br>الديون: <b>'+debts+'</b>';
+h='';for(var p2 in S.custs){c=S.custs[p2];
+if(c.debt>0)h+='<p>'+c.n+' - '+c.p+' - '+c.debt+'</p>'}
+$('unpaid').innerHTML=h||'الكل دافع'}
+render();
+</script></body></html>
