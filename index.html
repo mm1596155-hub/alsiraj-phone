@@ -1,61 +1,32 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl"><head>
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>السراج فون</title><link rel="manifest" href="manifest.json">
-<style>
-body{font-family:Arial;background:#eef4fb;margin:0;padding:12px;color:#123}
-header{background:#1565c0;color:#fff;padding:18px;border-radius:18px;text-align:center}
-.card{background:#fff;border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 2px 8px #0002}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.num{font-size:23px;font-weight:bold;color:#1565c0}
-button{background:#1565c0;color:#fff;border:0;padding:13px;border-radius:12px;width:100%;font-size:16px;margin:5px 0}
-.green{background:#16a34a}.red{color:#dc2626}.ok{color:#16a34a}
-input,select{width:100%;box-sizing:border-box;padding:13px;margin:6px 0;border:1px solid #ccc;border-radius:12px;font-size:16px}
-.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
-.nav button{font-size:14px;padding:11px 2px}.hide{display:none}
+<style>body{font-family:Arial;background:#eef4fb;margin:0;padding:10px}
+header{background:#1565c0;color:#fff;padding:15px;border-radius:15px;text-align:center}
+.card{background:#fff;border-radius:14px;padding:12px;margin:8px 0}
+button{background:#1565c0;color:#fff;border:0;padding:12px;border-radius:10px;width:100%;margin:4px 0;font-size:15px}
+.g{background:#16a34a}input,select{width:100%;box-sizing:border-box;padding:12px;margin:5px 0;border:1px solid #ccc;border-radius:10px}
+.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.hide{display:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.num{font-size:22px;font-weight:bold;color:#1565c0}
 </style></head><body>
-<header><h1>السراج فون</h1><p>إدارة مبيعات وخدمات الاتصال</p></header>
+<header><h1>السراج فون</h1></header>
 <div class="nav">
-<button onclick="show('home')">الرئيسية</button>
-<button onclick="show('sales')">المبيعات</button>
-<button onclick="show('stock')">المخزون</button>
-<button onclick="show('rasidi')">رصيدي</button>
-<button onclick="show('cust')">الزبائن</button>
-<button onclick="show('services')">الخدمات</button>
-<button onclick="show('report')">التقرير</button>
-<button onclick="backup()">نسخ احتياطي</button>
+<button onclick="show('home')">الرئيسية</button><button onclick="show('stock')">المخزون</button>
+<button onclick="show('rasidi')">رصيدي</button><button onclick="show('sales')">المبيعات</button>
+<button onclick="show('cust')">الزبائن والديون</button><button onclick="show('report')">التقرير</button>
 </div>
-<section id="home"><div class="grid" id="summary"></div>
-<div class="card"><h3>سجل آخر العمليات</h3><div id="log"></div></div></section>
-<section id="sales" class="hide"><div class="card"><h3>بيع منتج</h3>
-<select id="saleProduct"></select>
-<input id="saleName" placeholder="اسم الزبون">
-<input id="salePhone" placeholder="رقم الزبون">
-<input id="saleQty" type="number" placeholder="الكمية">
-<input id="salePrice" type="number" placeholder="سعر البيع الكلي">
-<select id="saleType"><option value="cash">دفع كاش</option><option value="debt">دين</option></select>
-<button class="green" onclick="sellProduct()">حفظ البيع</button></div></section>
-<section id="stock" class="hide"><div class="card"><h3>إضافة للمخزون</h3>
-<input id="pName" placeholder="اسم المنتج">
-<input id="pQty" type="number" placeholder="الكمية">
-<input id="pCost" type="number" placeholder="تكلفة الوحدة">
-<input id="pPrice" type="number" placeholder="سعر بيع الوحدة">
-<button onclick="addProduct()">إضافة</button><div id="products"></div></div></section>
-<section id="rasidi" class="hide">
-<div class="card"><h3>شراء رصيد</h3>
-<input id="bQty" type="number" placeholder="كمية الرصيد">
-<input id="bCost" type="number" placeholder="التكلفة">
-<button onclick="buyBalance()">حفظ الشراء</button></div>
-<div class="card"><h3>بيع رصيد</h3>
-<input id="rName" placeholder="اسم الزبون">
-<input id="rPhone" placeholder="رقم الزبون">
-<input id="rQty" type="number" placeholder="كمية الرصيد">
-<input id="rPrice" type="number" placeholder="سعر البيع">
-<select id="rType"><option value="cash">دفع كاش</option><option value="debt">دين</option></select>
-<button class="green" onclick="sellBalance()">حفظ البيع</button></div></section>
-<section id="cust" class="hide"><div class="card"><h3>الزبائن والديون</h3>
-<input id="search" placeholder="بحث بالاسم أو الرقم" oninput="render()">
-<div id="customers"></div></div></section>
-<section id="services" class="hide"><div class="card"><h3>خدمة اتصال</h3>
-<input id="svName" placeholder="نوع الخدمة">
-<input id="svCust" placeholder
+<section id="home"><div class="grid" id="sum"></div>
+<div class="card"><h3>آخر العمليات</h3><div id="log"></div></div></section>
+<section id="stock" class="hide"><div class="card"><h3>إضافة منتج</h3>
+<input id="pn" placeholder="اسم المنتج"><input id="pq" type="number" placeholder="الكمية">
+<input id="pc" type="number" placeholder="تكلفة الوحدة"><input id="pp" type="number" placeholder="سعر بيع الوحدة">
+<button onclick="addP()">إضافة</button><div id="plist"></div></div></section>
+<section id="sales" class="hide"><div class="card"><h3>بيع</h3>
+<select id="sp"></select><input id="sn" placeholder="اسم الزبون">
+<input id="sph" placeholder="رقم الزبون"><input id="sq" type="number" placeholder="الكمية / كمية الرصيد">
+<input id="spr" type="number" placeholder="المبلغ">
+<select id="st"><option value="cash">كاش</option><option value="debt">دين</option></select>
+<button class="g" onclick="sell()">حفظ البيع</button>
+<p>لبيع رصيد اختار: رصيدي من القائمة</p></div></section>
+<section id="rasidi" class="hide"><div class="card"><h3>شراء رصيد</h3>
+<input id="bq" type
